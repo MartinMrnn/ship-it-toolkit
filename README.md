@@ -26,7 +26,7 @@
 A small, no-nonsense project workflow for solo developers (or pairs) who build with [Claude Code](https://docs.claude.com/en/docs/claude-code). It runs on what GitHub already gives you — Issues, Projects, Milestones and their built-in automations — plus one Claude Code skill, `github-flow`, that does the paperwork.
 
 - **Issues** are your backlog.
-- **One milestone = one version** (`vX.Y.Z`, the same name as the tag).
+- **One milestone = one version with one theme** (`v1.3.0 — Search Experience`; the tag is `v1.3.0`).
 - **One branch and one PR per issue.**
 - **No GitHub Actions, no tokens** to keep the board up to date: GitHub moves the cards itself.
 
@@ -35,7 +35,7 @@ A small, no-nonsense project workflow for solo developers (or pairs) who build w
 | Phase | Status on the board | Who |
 |---|---|---|
 | Idea | `Backlog` | you (web, mobile) or `capture`; the issue joins the board on its own |
-| Planning | `Ready` + milestone | **you** |
+| Planning | `Ready` + milestone | `plan` proposes the milestone and its issues, **you** approve; or set them yourself |
 | Spec | `Spec` | `start #N` (brainstorming, local spec) |
 | Development | `Dev` | `start #N`, once the plan is approved |
 | Tests and review | `Review` | `ship` opens the PR; GitHub moves the issue |
@@ -48,7 +48,7 @@ You keep the decisions (what, when, which version, merge). The agent does the re
 
 ```
 skills/github-flow/
-├── SKILL.md                     the five commands: setup, capture, start, ship, release
+├── SKILL.md                     the six commands: setup, plan, capture, start, ship, release
 ├── set-field.sh                 sets Status or Priority on an issue, by name
 └── templates/                   copied into each repository by setup
     ├── ISSUE_TEMPLATE/          "Idea" and "Bug" issue forms
@@ -119,17 +119,27 @@ Why by hand? Copying a project does not copy its auto-add workflow, and the API 
 
 | You say | The agent does | Then, by hand |
 |---|---|---|
+| `plan <request>` | splits the request into issues of one PR each, groups them into a milestone (theme, version number, ✨ Features / 🎨 Improvements / 🐛 Bug fixes), creates everything once you approve | approve the plan |
 | `capture <idea>` | creates the issue, which lands in `Backlog` | prioritise, move to `Ready`, set a milestone |
-| `start #N` | linked branch, `Spec`, brainstorming, then `Dev` | approve the spec and the plan |
-| `ship` | runs the tests, opens the PR (`Closes #N`, decisions, tests); the issue moves to `Review` | review and merge |
+| `start #N` (or just `start` for the next one) | linked branch, `Spec`, brainstorming, then `Dev` | approve the spec and the plan |
+| `ship` | runs the tests, checks the issue's "Done when" points, opens the PR (`Closes #N`, decisions, tests); the issue moves to `Review` | review and merge |
 | `release vX.Y.Z` | checks the milestone, bumps the version, writes the CHANGELOG, opens the release PR | merge it, then run `release` again |
 | `release vX.Y.Z` (again) | creates the tag and the GitHub release, closes the milestone | nothing |
 
-Type them with the slash (`/github-flow start #12`) or just say them ("start #12", "ship").
+Type them with the slash (`/github-flow start #12`) or just say them ("start #12", "ship"). You do not have to name the command: ask for a fix and the agent creates its issue; ask for something that takes several PRs and it starts with a plan.
+
+Repository set up before `plan` existed? Add this line to the "GitHub flow" section of its `CLAUDE.md`:
+
+```markdown
+Every change is an issue in a milestone, before brainstorming or code: one PR → `capture` then `start`, more than one → `plan`.
+```
 
 ## Conventions
 
 - Specs and plans are local working drafts (`docs/superpowers/` is git-ignored). The decisions live in the PR, linked to the issue forever.
+- The milestone, the CHANGELOG entry and the GitHub release share the same sections, filled from the issue labels: `enhancement`, `improvement`, `bug`, then `chore` and `documentation`.
+- Every change is an issue, and every issue that ships has a milestone. In the backlog it has none yet; `start` gives it one: the version in progress, or a small one of its own (`v1.3.1` for a single fix).
+- An idea that comes up while a version is in progress goes to the backlog, not into the version.
 - Only issues are cards on the board. PRs show up as linked on the issue's card.
 - An idea too big for one PR is split into sub-issues; GitHub shows the progress on the parent.
 - Statuses are found by name, never by ID, so you can rename the project but keep the status names.
