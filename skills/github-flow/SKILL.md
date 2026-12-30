@@ -205,10 +205,20 @@ Both phases need the number and the full title of the milestone: `gh api "repos/
 
 1. If issues are still open, list them (`gh issue list --milestone <number> --state open`) and stop.
 2. `gh issue list --milestone <number> --state closed --limit 200 --json number,title,labels,stateReason`. Leave out the issues closed as `NOT_PLANNED`.
-3. Create the branch `release-vX.Y.Z` from the up-to-date default branch.
-4. Set `X.Y.Z` in every file listed on the "Version" line of `CLAUDE.md`.
-5. At the top of `CHANGELOG.md` (create it if it is missing), write the version entry: a `##` heading in the style of the previous entries (`## X.Y.Z · YYYY-MM-DD · Theme` for the first one), then the sections of the version format as `###`. One line per closed issue, followed by `(#N)`. Start from these issues, not from the milestone description: the plan may have changed.
-6. Run the tests, commit `Release vX.Y.Z`, push, then `gh pr create --title "Release vX.Y.Z" --body "<the CHANGELOG entry>" --milestone "<milestone title>"`.
+3. Look for forgotten PRs: list the ones merged since the last version, and set aside those that close an issue of step 2.
+
+   ```bash
+   SINCE=$(gh release list --exclude-drafts --limit 1 --json publishedAt --jq '.[0].publishedAt // ""') \
+   gh pr list --state merged --base <default branch> --limit 200 --json number,title,mergedAt,milestone,closingIssuesReferences \
+     --jq '.[]|select(.mergedAt>env.SINCE)|"#\(.number) \(.title) | closes \([.closingIssuesReferences[].number]) | \(.milestone.title // "no milestone")"'
+   ```
+
+   - Already in this milestone: it counts as an issue of the version.
+   - Any other: show the list and wait for the user to say which ones go into the version. For each yes: `gh pr edit <number> --milestone "<milestone title>"`, and it counts as an issue of the version.
+4. Create the branch `release-vX.Y.Z` from the up-to-date default branch.
+5. Set `X.Y.Z` in every file listed on the "Version" line of `CLAUDE.md`.
+6. At the top of `CHANGELOG.md` (create it if it is missing), write the version entry: a `##` heading in the style of the previous entries (`## X.Y.Z · YYYY-MM-DD · Theme` for the first one), then the sections of the version format as `###`. One line per issue of steps 2 and 3, followed by `(#N)`. Start from these issues, not from the milestone description: the plan may have changed.
+7. Run the tests, commit `Release vX.Y.Z`, push, then `gh pr create --title "Release vX.Y.Z" --body "<the CHANGELOG entry>" --milestone "<milestone title>"`.
 
 Manual steps: merge the release PR, then run `release vX.Y.Z` again.
 

@@ -123,7 +123,7 @@ Why by hand? Copying a project does not copy its auto-add workflow, and the API 
 | `capture <idea>` | creates the issue, which lands in `Backlog` | prioritise, move to `Ready`, set a milestone |
 | `start #N` (or just `start` for the next one) | linked branch, `Spec`, brainstorming, then `Dev` | approve the spec and the plan |
 | `ship` | runs the tests, checks the issue's "Done when" points, opens the PR (`Closes #N`, decisions, tests); the issue moves to `Review` | review and merge |
-| `release vX.Y.Z` | checks the milestone, bumps the version, writes the CHANGELOG, opens the release PR | merge it, then run `release` again |
+| `release vX.Y.Z` | checks the milestone, points out merged PRs that are in no version, bumps the version, writes the CHANGELOG, opens the release PR | merge it, then run `release` again |
 | `release vX.Y.Z` (again) | creates the tag and the GitHub release, closes the milestone | nothing |
 
 Type them with the slash (`/github-flow start #12`) or just say them ("start #12", "ship"). You do not have to name the command: ask for a fix and the agent creates its issue; ask for something that takes several PRs and it starts with a plan.
